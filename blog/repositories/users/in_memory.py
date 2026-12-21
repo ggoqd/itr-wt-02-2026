@@ -29,5 +29,5 @@ class InMemoryUsersRepository(UsersRepository):
                 return user  # ОРИГИНАЛ
 
         # ===== ПОЛОМКА 4: другой текст сообщения =====
-        raise UserNotFoundException("Not found")
-        #raise UserNotFoundException(f"User not found: {username}")  # ОРИГИНАЛ
+        #raise UserNotFoundException("Not found")
+        raise UserNotFoundException(f"User not found: {username}")  # ОРИГИНАЛ
