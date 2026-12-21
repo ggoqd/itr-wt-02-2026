@@ -13,21 +13,11 @@ class InMemoryUsersRepository(UsersRepository):
 
     def get(self, uuid: UUID) -> User:
         if uuid not in self._users:
-            # ===== ПОЛОМКА 3: другой текст сообщения =====
-            # raise UserNotFoundException("Not found")
-            raise UserNotFoundException(f"User not found: {uuid}")  # ОРИГИНАЛ
-
-        # ===== ПОЛОМКА 1: get возвращает None вместо пользователя =====
-        # return None
-        return self._users[uuid]  # ОРИГИНАЛ
+            raise UserNotFoundException(f"User not found: {uuid}")
+        return self._users[uuid]
 
     def get_by_username(self, username: str) -> User:
         for user in self._users.values():
             if user.username == username:
-                # ===== ПОЛОМКА 2: get_by_username возвращает None =====
-                # return None
-                return user  # ОРИГИНАЛ
-
-        # ===== ПОЛОМКА 4: другой текст сообщения =====
-        #raise UserNotFoundException("Not found")
-        raise UserNotFoundException(f"User not found: {username}")  # ОРИГИНАЛ
+                return user
+        raise UserNotFoundException(f"User not found: {username}")

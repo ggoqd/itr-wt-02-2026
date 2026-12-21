@@ -1,4 +1,7 @@
 # itr-wt-02-2026
+
+![alt text](images/image-9.png)
+
 Тесты:
 
 ![alt text](images/image.png)
@@ -24,3 +27,4 @@
 Тест метода Arguments.get(name, default=None) до реализации:
 
 ![alt text](images/image-8.png)
+
