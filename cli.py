@@ -2,10 +2,11 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from blog.repositories.users.sqlite import SqliteUsersRepository
+
 from blog.commands.arguments import Arguments
 from blog.commands.create_user_command import CreateUserCommand
 from blog.exceptions import AppException
-from blog.repositories.users.sqlite import SqliteUsersRepository
 
 connection = sqlite3.connect(Path(__file__).parent / "blog.sqlite")
 command = CreateUserCommand(SqliteUsersRepository(connection))
