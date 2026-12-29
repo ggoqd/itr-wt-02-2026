@@ -1,13 +1,14 @@
 import logging
-
-from typing import Iterable
+from collections.abc import Iterable
 from wsgiref.simple_server import make_server
-from wsgiref.types import WSGIEnvironment, StartResponse
+from wsgiref.types import StartResponse, WSGIEnvironment
 
 from blog.exceptions import HttpException
 from blog.http.actions.action import Action
 from blog.http.actions.auth.login import Login
+from blog.http.actions.auth.logout import Logout
 from blog.http.actions.posts.create_post import CreatePost
+from blog.http.actions.posts.delete_post import DeletePost
 from blog.http.actions.users.create_user import CreateUser
 from blog.http.actions.users.find_by_username import FindByUsername
 from blog.http.request import Request
@@ -18,15 +19,16 @@ container = build_container()
 logger = container.get(logging.Logger)
 
 routes: dict[str, dict[str, type[Action]]] = {
-    "GET": {
-        "/users/show": FindByUsername
-    },
+    "GET": {"/users/show": FindByUsername},
     "POST": {
         "/login": Login,
+        "/logout": Logout,
         "/users/create": CreateUser,
-        "/posts/create": CreatePost
-    }
+        "/posts/create": CreatePost,
+    },
+    "DELETE": {"/posts/delete": DeletePost},
 }
+
 
 def application(environ: WSGIEnvironment, start_response: StartResponse) -> Iterable[bytes]:
     request = Request(environ)
@@ -51,6 +53,7 @@ def application(environ: WSGIEnvironment, start_response: StartResponse) -> Iter
         return ErrorResponse(str(error), status=500).send(start_response)
 
     return response.send(start_response)
+
 
 if __name__ == "__main__":
     with make_server("0.0.0.0", 8000, application) as server:

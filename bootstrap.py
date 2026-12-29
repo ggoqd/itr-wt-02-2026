@@ -19,8 +19,10 @@ from blog.repositories.users.sqlite import SqliteUsersRepository
 
 BASE_DIR = Path(__file__).parent
 
+
 def env_flag(name: str) -> bool:
     return os.environ.get(name, "0").strip().lower() in ("1", "true", "yes")
+
 
 def build_logger() -> logging.Logger:
     logger = logging.getLogger("blog")
@@ -53,6 +55,7 @@ def build_logger() -> logging.Logger:
         logger.addHandler(logging.NullHandler())
 
     return logger
+
 
 def build_container() -> DIContainer:
     load_dotenv(BASE_DIR / ".env")

@@ -54,3 +54,14 @@ def test_it_returns_400_without_title() -> None:
 
     assert response.status == 400
     assert json.loads(response.body())["reason"] == "No such field: title"
+
+
+def test_it_returns_400_when_title_is_not_string() -> None:
+    action, _ = make_action(InMemoryPostsRepository())
+
+    response = action.handle(
+        make_request("POST", "/posts/create", body={"title": ["T"], "text": "X"}, headers=AUTH)
+    )
+
+    assert response.status == 400
+    assert json.loads(response.body())["reason"] == "Field must be a string: title"

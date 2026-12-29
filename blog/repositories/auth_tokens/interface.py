@@ -9,3 +9,6 @@ class AuthTokensRepository(ABC):
 
     @abstractmethod
     def get(self, token: str) -> AuthToken: ...
+
+    @abstractmethod
+    def delete(self, token: str) -> None: ...

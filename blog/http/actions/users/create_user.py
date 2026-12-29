@@ -14,9 +14,9 @@ class CreateUser(Action):
     def handle(self, request: Request) -> Response:
         try:
             user = User.create_from(
-                request.json_body_field("username"),
-                request.json_body_field("password"),
-                Name(request.json_body_field("first_name"), request.json_body_field("last_name")),
+                request.json_body_string("username"),
+                request.json_body_string("password"),
+                Name(request.json_body_string("first_name"), request.json_body_string("last_name")),
             )
         except HttpException as error:
             return ErrorResponse(str(error))

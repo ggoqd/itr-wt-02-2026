@@ -2,7 +2,7 @@ import secrets
 from datetime import UTC, datetime, timedelta
 
 from blog.auth_token import AuthToken
-from blog.exceptions import AuthException
+from blog.exceptions import AuthException, HttpException
 from blog.http.actions.action import Action
 from blog.http.auth.authentication import PasswordAuthentication
 from blog.http.request import Request
@@ -22,6 +22,12 @@ class Login(Action):
         self._auth_tokens_repository = auth_tokens_repository
 
     def handle(self, request: Request) -> Response:
+        try:
+            request.json_body_string("username")
+            request.json_body_string("password")
+        except HttpException as error:
+            return ErrorResponse(str(error))
+
         try:
             user = self._password_authentication.user(request)
         except AuthException as error:

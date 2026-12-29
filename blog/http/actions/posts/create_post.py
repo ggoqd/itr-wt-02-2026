@@ -27,7 +27,7 @@ class CreatePost(Action):
             post = Post(
                 UUID.random(),
                 user.uuid,
-                request.json_body_field("title"),
+                request.json_body_string("title"),
                 request.json_body_field("text"),
             )
         except HttpException as error:

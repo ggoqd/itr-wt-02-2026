@@ -38,3 +38,12 @@ def test_it_returns_error_if_user_already_exists() -> None:
 
     assert response.status == 400
     assert json.loads(response.body())["reason"] == "User already exists: ivan"
+
+
+def test_it_returns_400_when_field_is_not_string() -> None:
+    action = CreateUser(InMemoryUsersRepository())
+
+    response = action.handle(make_request("POST", "/users/create", body={**BODY, "password": 123}))
+
+    assert response.status == 400
+    assert json.loads(response.body())["reason"] == "Field must be a string: password"

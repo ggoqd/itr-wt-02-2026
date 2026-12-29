@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS tokens (
 );
 """
 
+
 def create_schema(connection: sqlite3.Connection) -> None:
     connection.executescript(SCHEMA)
 
@@ -32,6 +33,7 @@ def create_schema(connection: sqlite3.Connection) -> None:
     if "password" not in columns:
         connection.execute("ALTER TABLE users ADD COLUMN password TEXT")
         connection.commit()
+
 
 if __name__ == "__main__":
     db_path = Path(__file__).parent / "blog.sqlite"
