@@ -2,6 +2,7 @@ import logging
 import os
 import sqlite3
 import sys
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -12,12 +13,27 @@ from blog.repositories.users.sqlite import SqliteUsersRepository
 
 BASE_DIR = Path(__file__).parent
 
+LOG_MAX_BYTES = 10 * 1024 * 1024
+LOG_BACKUP_COUNT = 5
+
+
 def env_flag(name: str) -> bool:
     return os.environ.get(name, "0").strip().lower() in ("1", "true", "yes")
 
+
+def log_level_from_env() -> int:
+    raw = os.environ.get("LOG_LEVEL", "").strip().upper() or "DEBUG"
+    levels = logging.getLevelNamesMapping()
+    if raw not in levels:
+        raise ValueError(f"Invalid LOG_LEVEL: {raw!r}. Expected one of: {', '.join(levels)}")
+    return levels[raw]
+
+
 def build_logger() -> logging.Logger:
     logger = logging.getLogger("blog")
-    logger.setLevel(logging.DEBUG)
+    logger.setLevel(log_level_from_env())
+    for handler in logger.handlers:
+        handler.close()
     logger.handlers.clear()
     logger.propagate = False
 
@@ -27,12 +43,22 @@ def build_logger() -> logging.Logger:
         logs_dir = BASE_DIR / "logs"
         logs_dir.mkdir(exist_ok=True)
 
-        main_handler = logging.FileHandler(logs_dir / "blog.log", encoding="utf-8")
+        main_handler = RotatingFileHandler(
+            logs_dir / "blog.log",
+            maxBytes=LOG_MAX_BYTES,
+            backupCount=LOG_BACKUP_COUNT,
+            encoding="utf-8",
+        )
         main_handler.addFilter(lambda record: record.levelno < logging.ERROR)
         main_handler.setFormatter(formatter)
         logger.addHandler(main_handler)
 
-        error_handler = logging.FileHandler(logs_dir / "blog.error.log", encoding="utf-8")
+        error_handler = RotatingFileHandler(
+            logs_dir / "blog.error.log",
+            maxBytes=LOG_MAX_BYTES,
+            backupCount=LOG_BACKUP_COUNT,
+            encoding="utf-8",
+        )
         error_handler.setLevel(logging.ERROR)
         error_handler.setFormatter(formatter)
         logger.addHandler(error_handler)
@@ -46,6 +72,7 @@ def build_logger() -> logging.Logger:
         logger.addHandler(logging.NullHandler())
 
     return logger
+
 
 def build_container() -> DIContainer:
     load_dotenv(BASE_DIR / ".env")
